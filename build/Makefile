@@ -169,6 +169,19 @@ TestCache/fast:
 .PHONY : TestCache/fast
 
 #=============================================================================
+# Target rules for targets named test_pipeline
+
+# Build rule for target.
+test_pipeline: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_pipeline
+.PHONY : test_pipeline
+
+# fast build rule for target.
+test_pipeline/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/build
+.PHONY : test_pipeline/fast
+
+#=============================================================================
 # Target rules for targets named TestEvents
 
 # Build rule for target.
@@ -338,6 +351,30 @@ tests/test_events.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TestEvents.dir/build.make CMakeFiles/TestEvents.dir/tests/test_events.cpp.s
 .PHONY : tests/test_events.cpp.s
 
+tests/test_pipeline.o: tests/test_pipeline.cpp.o
+.PHONY : tests/test_pipeline.o
+
+# target to build an object file
+tests/test_pipeline.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/tests/test_pipeline.cpp.o
+.PHONY : tests/test_pipeline.cpp.o
+
+tests/test_pipeline.i: tests/test_pipeline.cpp.i
+.PHONY : tests/test_pipeline.i
+
+# target to preprocess a source file
+tests/test_pipeline.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/tests/test_pipeline.cpp.i
+.PHONY : tests/test_pipeline.cpp.i
+
+tests/test_pipeline.s: tests/test_pipeline.cpp.s
+.PHONY : tests/test_pipeline.s
+
+# target to generate assembly for a file
+tests/test_pipeline.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/tests/test_pipeline.cpp.s
+.PHONY : tests/test_pipeline.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -352,6 +389,7 @@ help:
 	@echo "... TestFirst"
 	@echo "... TestLadder"
 	@echo "... TestSnapshot"
+	@echo "... test_pipeline"
 	@echo "... benchmarks/benchmark_caches.o"
 	@echo "... benchmarks/benchmark_caches.i"
 	@echo "... benchmarks/benchmark_caches.s"
@@ -370,6 +408,9 @@ help:
 	@echo "... tests/test_events.o"
 	@echo "... tests/test_events.i"
 	@echo "... tests/test_events.s"
+	@echo "... tests/test_pipeline.o"
+	@echo "... tests/test_pipeline.i"
+	@echo "... tests/test_pipeline.s"
 .PHONY : help
 
 

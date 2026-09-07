@@ -67,6 +67,7 @@ all: CMakeFiles/TestLadder.dir/all
 all: CMakeFiles/TestFirst.dir/all
 all: CMakeFiles/TestSnapshot.dir/all
 all: CMakeFiles/TestCache.dir/all
+all: CMakeFiles/test_pipeline.dir/all
 all: CMakeFiles/TestEvents.dir/all
 all: CMakeFiles/BenchmarkCaches.dir/all
 .PHONY : all
@@ -76,6 +77,7 @@ codegen: CMakeFiles/TestLadder.dir/codegen
 codegen: CMakeFiles/TestFirst.dir/codegen
 codegen: CMakeFiles/TestSnapshot.dir/codegen
 codegen: CMakeFiles/TestCache.dir/codegen
+codegen: CMakeFiles/test_pipeline.dir/codegen
 codegen: CMakeFiles/TestEvents.dir/codegen
 codegen: CMakeFiles/BenchmarkCaches.dir/codegen
 .PHONY : codegen
@@ -89,6 +91,7 @@ clean: CMakeFiles/TestLadder.dir/clean
 clean: CMakeFiles/TestFirst.dir/clean
 clean: CMakeFiles/TestSnapshot.dir/clean
 clean: CMakeFiles/TestCache.dir/clean
+clean: CMakeFiles/test_pipeline.dir/clean
 clean: CMakeFiles/TestEvents.dir/clean
 clean: CMakeFiles/BenchmarkCaches.dir/clean
 .PHONY : clean
@@ -220,6 +223,38 @@ CMakeFiles/TestCache.dir/codegen:
 CMakeFiles/TestCache.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TestCache.dir/build.make CMakeFiles/TestCache.dir/clean
 .PHONY : CMakeFiles/TestCache.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/test_pipeline.dir
+
+# All Build rule for target.
+CMakeFiles/test_pipeline.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/martian_duck/Projects/Electronic Limit Order Book/Electronic-Limit-Order-Book/build/CMakeFiles" --progress-num=13,14 "Built target test_pipeline"
+.PHONY : CMakeFiles/test_pipeline.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/test_pipeline.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/martian_duck/Projects/Electronic Limit Order Book/Electronic-Limit-Order-Book/build/CMakeFiles" 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/test_pipeline.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/martian_duck/Projects/Electronic Limit Order Book/Electronic-Limit-Order-Book/build/CMakeFiles" 0
+.PHONY : CMakeFiles/test_pipeline.dir/rule
+
+# Convenience name for target.
+test_pipeline: CMakeFiles/test_pipeline.dir/rule
+.PHONY : test_pipeline
+
+# codegen rule for target.
+CMakeFiles/test_pipeline.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/martian_duck/Projects/Electronic Limit Order Book/Electronic-Limit-Order-Book/build/CMakeFiles" --progress-num=13,14 "Finished codegen for target test_pipeline"
+.PHONY : CMakeFiles/test_pipeline.dir/codegen
+
+# clean rule for target.
+CMakeFiles/test_pipeline.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_pipeline.dir/build.make CMakeFiles/test_pipeline.dir/clean
+.PHONY : CMakeFiles/test_pipeline.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/TestEvents.dir
