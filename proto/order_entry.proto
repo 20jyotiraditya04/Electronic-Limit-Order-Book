@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package elob;
+
+enum Side {
+  BUY = 0;
+  SELL = 1;
+}
+
+message SubmitOrderRequest {
+  uint64 order_id = 1;
+  uint32 price = 2;
+  uint32 qty = 3;
+  Side side = 4;
+}
+
+message SubmitOrderResponse {
+  bool accepted = 1;
+  uint64 order_id = 2;
+}
+
+message CancelOrderRequest {
+  uint64 order_id = 1;
+}
+
+message CancelOrderResponse {
+  bool cancelled = 1;
+  uint64 order_id = 2;
+}
+
+service OrderEntry {
+  rpc SubmitOrder (SubmitOrderRequest) returns (SubmitOrderResponse);
+  rpc CancelOrder (CancelOrderRequest) returns (CancelOrderResponse);
+}
