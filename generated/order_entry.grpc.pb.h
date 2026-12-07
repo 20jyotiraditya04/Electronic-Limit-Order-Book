@@ -36,6 +36,20 @@ class OrderEntry final {
   class StubInterface {
    public:
     virtual ~StubInterface() {}
+    virtual ::grpc::Status RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::elob::AccountResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>> AsyncRegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>>(AsyncRegisterAccountRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>> PrepareAsyncRegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>>(PrepareAsyncRegisterAccountRaw(context, request, cq));
+    }
+    virtual ::grpc::Status GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::elob::AccountResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>> AsyncGetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>>(AsyncGetBalanceRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>> PrepareAsyncGetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>>(PrepareAsyncGetBalanceRaw(context, request, cq));
+    }
     virtual ::grpc::Status SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::elob::SubmitOrderResponse* response) = 0;
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::SubmitOrderResponse>> AsyncSubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::elob::SubmitOrderResponse>>(AsyncSubmitOrderRaw(context, request, cq));
@@ -53,6 +67,10 @@ class OrderEntry final {
     class async_interface {
      public:
       virtual ~async_interface() {}
+      virtual void RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response, std::function<void(::grpc::Status)>) = 0;
       virtual void SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void CancelOrder(::grpc::ClientContext* context, const ::elob::CancelOrderRequest* request, ::elob::CancelOrderResponse* response, std::function<void(::grpc::Status)>) = 0;
@@ -62,6 +80,10 @@ class OrderEntry final {
     virtual class async_interface* async() { return nullptr; }
     class async_interface* experimental_async() { return async(); }
    private:
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>* AsyncRegisterAccountRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>* PrepareAsyncRegisterAccountRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>* AsyncGetBalanceRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::AccountResponse>* PrepareAsyncGetBalanceRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::SubmitOrderResponse>* AsyncSubmitOrderRaw(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::SubmitOrderResponse>* PrepareAsyncSubmitOrderRaw(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::elob::CancelOrderResponse>* AsyncCancelOrderRaw(::grpc::ClientContext* context, const ::elob::CancelOrderRequest& request, ::grpc::CompletionQueue* cq) = 0;
@@ -70,6 +92,20 @@ class OrderEntry final {
   class Stub final : public StubInterface {
    public:
     Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
+    ::grpc::Status RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::elob::AccountResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>> AsyncRegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>>(AsyncRegisterAccountRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>> PrepareAsyncRegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>>(PrepareAsyncRegisterAccountRaw(context, request, cq));
+    }
+    ::grpc::Status GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::elob::AccountResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>> AsyncGetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>>(AsyncGetBalanceRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>> PrepareAsyncGetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>>(PrepareAsyncGetBalanceRaw(context, request, cq));
+    }
     ::grpc::Status SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::elob::SubmitOrderResponse* response) override;
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::SubmitOrderResponse>> AsyncSubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::elob::SubmitOrderResponse>>(AsyncSubmitOrderRaw(context, request, cq));
@@ -87,6 +123,10 @@ class OrderEntry final {
     class async final :
       public StubInterface::async_interface {
      public:
+      void RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, std::function<void(::grpc::Status)>) override;
+      void RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, std::function<void(::grpc::Status)>) override;
+      void GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
       void SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response, std::function<void(::grpc::Status)>) override;
       void SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
       void CancelOrder(::grpc::ClientContext* context, const ::elob::CancelOrderRequest* request, ::elob::CancelOrderResponse* response, std::function<void(::grpc::Status)>) override;
@@ -102,10 +142,16 @@ class OrderEntry final {
    private:
     std::shared_ptr< ::grpc::ChannelInterface> channel_;
     class async async_stub_{this};
+    ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* AsyncRegisterAccountRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* PrepareAsyncRegisterAccountRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* AsyncGetBalanceRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* PrepareAsyncGetBalanceRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::elob::SubmitOrderResponse>* AsyncSubmitOrderRaw(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::elob::SubmitOrderResponse>* PrepareAsyncSubmitOrderRaw(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::elob::CancelOrderResponse>* AsyncCancelOrderRaw(::grpc::ClientContext* context, const ::elob::CancelOrderRequest& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::elob::CancelOrderResponse>* PrepareAsyncCancelOrderRaw(::grpc::ClientContext* context, const ::elob::CancelOrderRequest& request, ::grpc::CompletionQueue* cq) override;
+    const ::grpc::internal::RpcMethod rpcmethod_RegisterAccount_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetBalance_;
     const ::grpc::internal::RpcMethod rpcmethod_SubmitOrder_;
     const ::grpc::internal::RpcMethod rpcmethod_CancelOrder_;
   };
@@ -115,8 +161,50 @@ class OrderEntry final {
    public:
     Service();
     virtual ~Service();
+    virtual ::grpc::Status RegisterAccount(::grpc::ServerContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response);
+    virtual ::grpc::Status GetBalance(::grpc::ServerContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response);
     virtual ::grpc::Status SubmitOrder(::grpc::ServerContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response);
     virtual ::grpc::Status CancelOrder(::grpc::ServerContext* context, const ::elob::CancelOrderRequest* request, ::elob::CancelOrderResponse* response);
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_RegisterAccount : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_RegisterAccount() {
+      ::grpc::Service::MarkMethodAsync(0);
+    }
+    ~WithAsyncMethod_RegisterAccount() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RegisterAccount(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestRegisterAccount(::grpc::ServerContext* context, ::elob::AccountRequest* request, ::grpc::ServerAsyncResponseWriter< ::elob::AccountResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_GetBalance : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_GetBalance() {
+      ::grpc::Service::MarkMethodAsync(1);
+    }
+    ~WithAsyncMethod_GetBalance() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetBalance(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetBalance(::grpc::ServerContext* context, ::elob::AccountRequest* request, ::grpc::ServerAsyncResponseWriter< ::elob::AccountResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
+    }
   };
   template <class BaseClass>
   class WithAsyncMethod_SubmitOrder : public BaseClass {
@@ -124,7 +212,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_SubmitOrder() {
-      ::grpc::Service::MarkMethodAsync(0);
+      ::grpc::Service::MarkMethodAsync(2);
     }
     ~WithAsyncMethod_SubmitOrder() override {
       BaseClassMustBeDerivedFromService(this);
@@ -135,7 +223,7 @@ class OrderEntry final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestSubmitOrder(::grpc::ServerContext* context, ::elob::SubmitOrderRequest* request, ::grpc::ServerAsyncResponseWriter< ::elob::SubmitOrderResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(2, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -144,7 +232,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_CancelOrder() {
-      ::grpc::Service::MarkMethodAsync(1);
+      ::grpc::Service::MarkMethodAsync(3);
     }
     ~WithAsyncMethod_CancelOrder() override {
       BaseClassMustBeDerivedFromService(this);
@@ -155,23 +243,77 @@ class OrderEntry final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestCancelOrder(::grpc::ServerContext* context, ::elob::CancelOrderRequest* request, ::grpc::ServerAsyncResponseWriter< ::elob::CancelOrderResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_SubmitOrder<WithAsyncMethod_CancelOrder<Service > > AsyncService;
+  typedef WithAsyncMethod_RegisterAccount<WithAsyncMethod_GetBalance<WithAsyncMethod_SubmitOrder<WithAsyncMethod_CancelOrder<Service > > > > AsyncService;
+  template <class BaseClass>
+  class WithCallbackMethod_RegisterAccount : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_RegisterAccount() {
+      ::grpc::Service::MarkMethodCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::elob::AccountRequest, ::elob::AccountResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response) { return this->RegisterAccount(context, request, response); }));}
+    void SetMessageAllocatorFor_RegisterAccount(
+        ::grpc::MessageAllocator< ::elob::AccountRequest, ::elob::AccountResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::elob::AccountRequest, ::elob::AccountResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_RegisterAccount() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RegisterAccount(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* RegisterAccount(
+      ::grpc::CallbackServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_GetBalance : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_GetBalance() {
+      ::grpc::Service::MarkMethodCallback(1,
+          new ::grpc::internal::CallbackUnaryHandler< ::elob::AccountRequest, ::elob::AccountResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response) { return this->GetBalance(context, request, response); }));}
+    void SetMessageAllocatorFor_GetBalance(
+        ::grpc::MessageAllocator< ::elob::AccountRequest, ::elob::AccountResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(1);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::elob::AccountRequest, ::elob::AccountResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_GetBalance() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetBalance(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* GetBalance(
+      ::grpc::CallbackServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/)  { return nullptr; }
+  };
   template <class BaseClass>
   class WithCallbackMethod_SubmitOrder : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_SubmitOrder() {
-      ::grpc::Service::MarkMethodCallback(0,
+      ::grpc::Service::MarkMethodCallback(2,
           new ::grpc::internal::CallbackUnaryHandler< ::elob::SubmitOrderRequest, ::elob::SubmitOrderResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response) { return this->SubmitOrder(context, request, response); }));}
     void SetMessageAllocatorFor_SubmitOrder(
         ::grpc::MessageAllocator< ::elob::SubmitOrderRequest, ::elob::SubmitOrderResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(2);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::elob::SubmitOrderRequest, ::elob::SubmitOrderResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -192,13 +334,13 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_CancelOrder() {
-      ::grpc::Service::MarkMethodCallback(1,
+      ::grpc::Service::MarkMethodCallback(3,
           new ::grpc::internal::CallbackUnaryHandler< ::elob::CancelOrderRequest, ::elob::CancelOrderResponse>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::elob::CancelOrderRequest* request, ::elob::CancelOrderResponse* response) { return this->CancelOrder(context, request, response); }));}
     void SetMessageAllocatorFor_CancelOrder(
         ::grpc::MessageAllocator< ::elob::CancelOrderRequest, ::elob::CancelOrderResponse>* allocator) {
-      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(1);
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(3);
       static_cast<::grpc::internal::CallbackUnaryHandler< ::elob::CancelOrderRequest, ::elob::CancelOrderResponse>*>(handler)
               ->SetMessageAllocator(allocator);
     }
@@ -213,15 +355,49 @@ class OrderEntry final {
     virtual ::grpc::ServerUnaryReactor* CancelOrder(
       ::grpc::CallbackServerContext* /*context*/, const ::elob::CancelOrderRequest* /*request*/, ::elob::CancelOrderResponse* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_SubmitOrder<WithCallbackMethod_CancelOrder<Service > > CallbackService;
+  typedef WithCallbackMethod_RegisterAccount<WithCallbackMethod_GetBalance<WithCallbackMethod_SubmitOrder<WithCallbackMethod_CancelOrder<Service > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
+  template <class BaseClass>
+  class WithGenericMethod_RegisterAccount : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_RegisterAccount() {
+      ::grpc::Service::MarkMethodGeneric(0);
+    }
+    ~WithGenericMethod_RegisterAccount() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RegisterAccount(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_GetBalance : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_GetBalance() {
+      ::grpc::Service::MarkMethodGeneric(1);
+    }
+    ~WithGenericMethod_GetBalance() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetBalance(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
   template <class BaseClass>
   class WithGenericMethod_SubmitOrder : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_SubmitOrder() {
-      ::grpc::Service::MarkMethodGeneric(0);
+      ::grpc::Service::MarkMethodGeneric(2);
     }
     ~WithGenericMethod_SubmitOrder() override {
       BaseClassMustBeDerivedFromService(this);
@@ -238,7 +414,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_CancelOrder() {
-      ::grpc::Service::MarkMethodGeneric(1);
+      ::grpc::Service::MarkMethodGeneric(3);
     }
     ~WithGenericMethod_CancelOrder() override {
       BaseClassMustBeDerivedFromService(this);
@@ -250,12 +426,52 @@ class OrderEntry final {
     }
   };
   template <class BaseClass>
+  class WithRawMethod_RegisterAccount : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_RegisterAccount() {
+      ::grpc::Service::MarkMethodRaw(0);
+    }
+    ~WithRawMethod_RegisterAccount() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RegisterAccount(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestRegisterAccount(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_GetBalance : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_GetBalance() {
+      ::grpc::Service::MarkMethodRaw(1);
+    }
+    ~WithRawMethod_GetBalance() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetBalance(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetBalance(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
   class WithRawMethod_SubmitOrder : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_SubmitOrder() {
-      ::grpc::Service::MarkMethodRaw(0);
+      ::grpc::Service::MarkMethodRaw(2);
     }
     ~WithRawMethod_SubmitOrder() override {
       BaseClassMustBeDerivedFromService(this);
@@ -266,7 +482,7 @@ class OrderEntry final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestSubmitOrder(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(2, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -275,7 +491,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_CancelOrder() {
-      ::grpc::Service::MarkMethodRaw(1);
+      ::grpc::Service::MarkMethodRaw(3);
     }
     ~WithRawMethod_CancelOrder() override {
       BaseClassMustBeDerivedFromService(this);
@@ -286,8 +502,52 @@ class OrderEntry final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestCancelOrder(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncUnary(1, context, request, response, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
     }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_RegisterAccount : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_RegisterAccount() {
+      ::grpc::Service::MarkMethodRawCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->RegisterAccount(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_RegisterAccount() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RegisterAccount(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* RegisterAccount(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_GetBalance : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_GetBalance() {
+      ::grpc::Service::MarkMethodRawCallback(1,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->GetBalance(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_GetBalance() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetBalance(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* GetBalance(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
   class WithRawCallbackMethod_SubmitOrder : public BaseClass {
@@ -295,7 +555,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_SubmitOrder() {
-      ::grpc::Service::MarkMethodRawCallback(0,
+      ::grpc::Service::MarkMethodRawCallback(2,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->SubmitOrder(context, request, response); }));
@@ -317,7 +577,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_CancelOrder() {
-      ::grpc::Service::MarkMethodRawCallback(1,
+      ::grpc::Service::MarkMethodRawCallback(3,
           new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->CancelOrder(context, request, response); }));
@@ -334,12 +594,66 @@ class OrderEntry final {
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
+  class WithStreamedUnaryMethod_RegisterAccount : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_RegisterAccount() {
+      ::grpc::Service::MarkMethodStreamed(0,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::elob::AccountRequest, ::elob::AccountResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::elob::AccountRequest, ::elob::AccountResponse>* streamer) {
+                       return this->StreamedRegisterAccount(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_RegisterAccount() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status RegisterAccount(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedRegisterAccount(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::elob::AccountRequest,::elob::AccountResponse>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_GetBalance : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_GetBalance() {
+      ::grpc::Service::MarkMethodStreamed(1,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::elob::AccountRequest, ::elob::AccountResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::elob::AccountRequest, ::elob::AccountResponse>* streamer) {
+                       return this->StreamedGetBalance(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_GetBalance() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status GetBalance(::grpc::ServerContext* /*context*/, const ::elob::AccountRequest* /*request*/, ::elob::AccountResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedGetBalance(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::elob::AccountRequest,::elob::AccountResponse>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
   class WithStreamedUnaryMethod_SubmitOrder : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_SubmitOrder() {
-      ::grpc::Service::MarkMethodStreamed(0,
+      ::grpc::Service::MarkMethodStreamed(2,
         new ::grpc::internal::StreamedUnaryHandler<
           ::elob::SubmitOrderRequest, ::elob::SubmitOrderResponse>(
             [this](::grpc::ServerContext* context,
@@ -366,7 +680,7 @@ class OrderEntry final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithStreamedUnaryMethod_CancelOrder() {
-      ::grpc::Service::MarkMethodStreamed(1,
+      ::grpc::Service::MarkMethodStreamed(3,
         new ::grpc::internal::StreamedUnaryHandler<
           ::elob::CancelOrderRequest, ::elob::CancelOrderResponse>(
             [this](::grpc::ServerContext* context,
@@ -387,9 +701,9 @@ class OrderEntry final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedCancelOrder(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::elob::CancelOrderRequest,::elob::CancelOrderResponse>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_SubmitOrder<WithStreamedUnaryMethod_CancelOrder<Service > > StreamedUnaryService;
+  typedef WithStreamedUnaryMethod_RegisterAccount<WithStreamedUnaryMethod_GetBalance<WithStreamedUnaryMethod_SubmitOrder<WithStreamedUnaryMethod_CancelOrder<Service > > > > StreamedUnaryService;
   typedef Service SplitStreamedService;
-  typedef WithStreamedUnaryMethod_SubmitOrder<WithStreamedUnaryMethod_CancelOrder<Service > > StreamedService;
+  typedef WithStreamedUnaryMethod_RegisterAccount<WithStreamedUnaryMethod_GetBalance<WithStreamedUnaryMethod_SubmitOrder<WithStreamedUnaryMethod_CancelOrder<Service > > > > StreamedService;
 };
 
 }  // namespace elob

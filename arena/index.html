@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ELOB // Electronic Limit Order Book Arena</title>
+    <style>
+        :root {
+            --bg: #F6F5F2;
+            --panel: #FFFFFF;
+            --border: #DCD9D0;
+            --grid: #ECEAE3;
+            --text: #181816;
+            --muted: #6B6961;
+            --bid: #176943;
+            --bid-bg: rgba(23, 105, 67, 0.08);
+            --ask: #B53834;
+            --ask-bg: rgba(181, 56, 52, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .mono { font-family: "SF Mono", "JetBrains Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+        header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { font-weight: 700; letter-spacing: 0.04em; font-size: 14px; }
+        .brand span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+        .status-bar { display: flex; gap: 18px; align-items: center; color: var(--muted); }
+        .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #9CA3AF; margin-right: 6px; }
+        .dot.live { background: var(--bid); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 340px;
+            gap: 12px;
+            padding: 12px 20px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .card-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Chart Controls */
+        .chart-controls { display: flex; gap: 4px; align-items: center; }
+        .chart-controls button {
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .chart-controls button.active {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 270px;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Order Book Ladder */
+        .ladder-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            padding: 4px 6px;
+            position: relative;
+            font-size: 12px;
+        }
+        .ladder-header { color: var(--muted); font-size: 11px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+        .depth-bar { position: absolute; top: 1px; bottom: 1px; right: 0; z-index: 0; pointer-events: none; }
+        .ladder-row span { z-index: 1; }
+        .spread-strip {
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 6px;
+            margin: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* Forms & Controls */
+        label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+        input, select {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+        }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            background: var(--panel);
+            color: var(--text);
+        }
+        button:hover { background: var(--bg); }
+        .btn-buy { background: var(--bid); color: #fff; border-color: var(--bid); }
+        .btn-buy:hover { opacity: 0.92; background: var(--bid); }
+        .btn-sell { background: var(--ask); color: #fff; border-color: var(--ask); }
+        .btn-sell:hover { opacity: 0.92; background: var(--ask); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+        td { padding: 6px 4px; border-bottom: 1px solid #EFECE6; }
+        .num { text-align: right; }
+        .pos { color: var(--bid); }
+        .neg { color: var(--ask); }
+    </style>
+</head>
+<body>
+<header>
+    <div class="brand">ELOB // INSTRUMENT: ELOB-USD <span>C++20 Matching Core • gRPC + WebSocket</span></div>
+    <div class="status-bar mono">
+        <div><span id="ws-dot" class="dot"></span><span id="ws-status">Connecting...</span></div>
+        <div>LAST: <strong id="last-px">$100.00</strong></div>
+    </div>
+</header>
+
+<div class="grid">
+    <!-- Left Column: L2 Order Book Depth -->
+    <div>
+        <div class="card">
+            <div class="card-title"><span>L2 Order Book Depth</span><span>Ticks ($0.01)</span></div>
+            <div class="ladder-row ladder-header mono">
+                <span>PRICE</span><span class="num">SIZE</span><span class="num">ORDERS</span>
+            </div>
+            <div id="asks-box"></div>
+            <div class="spread-strip mono">
+                <span>SPREAD</span>
+                <span id="spread-val">—</span>
+            </div>
+            <div id="bids-box"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>Recent Tape</span><span>Live Fills</span></div>
+            <table>
+                <thead><tr><th>ID</th><th>SIDE</th><th class="num">PRICE</th><th class="num">QTY</th></tr></thead>
+                <tbody id="trades-body" class="mono"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Center Column: Scalable Labeled Chart & Leaderboard -->
+    <div>
+        <div class="card">
+            <div class="card-title">
+                <span>Execution Price History (USD / Fill Sequence)</span>
+                <div class="chart-controls mono">
+                    <span id="trade-count" style="margin-right:8px;">0 fills</span>
+                    <button onclick="adjustWindow(-20)" title="Zoom In (Fewer Fills)">+</button>
+                    <button onclick="adjustWindow(20)" title="Zoom Out (More Fills)">−</button>
+                    <button id="btn-y-pad" onclick="toggleYPadding()" title="Toggle Tight vs Wide Y-Scale">Y-Fit</button>
+                    <button onclick="resetChartScale()">Reset</button>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="price-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>Participant Standings (Human + AI Agents)</span><span>Mark-to-Market</span></div>
+            <table>
+                <thead>
+                <tr>
+                    <th>PARTICIPANT</th>
+                    <th class="num">CASH</th>
+                    <th class="num">INVENTORY</th>
+                    <th class="num">NET PNL</th>
+                </tr>
+                </thead>
+                <tbody id="leaderboard-body" class="mono"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right Column: Human Order Ticket & Custom Bot Skill Builder -->
+    <div>
+        <div class="card">
+            <div class="card-title"><span>Participant Ticket</span><span id="acct-status">Active</span></div>
+            <label>Trader Handle</label>
+            <div style="display:flex; gap:6px;">
+                <input id="user-id" value="trader_you" />
+                <button onclick="registerUser()">Join</button>
+            </div>
+            <div id="user-bal" class="mono" style="margin-top:8px; font-size:12px; color:var(--muted);">
+                Cash: $100,000.00 | Shares: 1,000
+            </div>
+
+            <label>Limit Price ($)</label>
+            <input id="ord-price" type="number" step="0.01" value="100.00" class="mono" />
+            <label>Quantity (Shares)</label>
+            <input id="ord-qty" type="number" value="10" class="mono" />
+
+            <div class="btn-row">
+                <button class="btn-buy" onclick="sendOrder('BUY')">BUY LIMIT</button>
+                <button class="btn-sell" onclick="sendOrder('SELL')">SELL LIMIT</button>
+            </div>
+            <div id="order-msg" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
+
+            <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
+                <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">YOUR SUBMITTED ORDER IDS</div>
+                <div id="my-orders" class="mono" style="font-size:12px;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>Create & Deploy Custom AI Agent</span><span>Skill Builder</span></div>
+            <label>Agent Handle (creates skills/<id>.md)</label>
+            <input id="bot-id" value="alpha_sniper_1" />
+
+            <label>Behavior Archetype</label>
+            <select id="bot-strategy">
+                <option value="market_maker">Market Maker (Two-Sided Liquidity)</option>
+                <option value="momentum">Momentum Taker (Breakout Chaser)</option>
+                <option value="mean_reversion">Mean Reversion (Fade Overextensions)</option>
+            </select>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                    <label>Spread / Lookback Ticks</label>
+                    <input id="bot-spread" type="number" value="4" class="mono" />
+                </div>
+                <div>
+                    <label>Order Size (Shares)</label>
+                    <input id="bot-size" type="number" value="12" class="mono" />
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div>
+                    <label>Reaction Speed (sec)</label>
+                    <input id="bot-interval" type="number" step="0.1" value="0.7" class="mono" />
+                </div>
+                <div>
+                    <label>Aggression (Ticks)</label>
+                    <input id="bot-aggression" type="number" value="3" class="mono" />
+                </div>
+            </div>
+
+            <label>Agent Skill Directive / Notes</label>
+            <input id="bot-directive" value="Quote tight spreads during calm flow; step back on spikes." />
+
+            <button class="btn-buy" style="width:100%; margin-top:12px;" onclick="deployBot()">Save Skill & Launch Agent</button>
+            <div id="bot-msg" style="margin-top:6px; font-size:12px; color:var(--muted);"></div>
+
+            <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
+                <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">ACTIVE USER AGENTS</div>
+                <div id="active-bots-list" class="mono" style="font-size:12px;">None deployed yet</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fmt = (ticks) => "$" + (ticks / 100).toFixed(2);
+    const tradeHistory = []; // Stores { id, price, qty, side, time }
+    const myOrderIds = [];
+
+    // Chart scaling & interaction state
+    let visibleWindow = 80;
+    let wideYScale = false;
+    let hoverPoint = null;
+
+    function adjustWindow(delta) {
+        visibleWindow = Math.max(15, Math.min(500, visibleWindow + delta));
+        drawChart();
+    }
+
+    function toggleYPadding() {
+        wideYScale = !wideYScale;
+        document.getElementById("btn-y-pad").classList.toggle("active", wideYScale);
+        drawChart();
+    }
+
+    function resetChartScale() {
+        visibleWindow = 80;
+        wideYScale = false;
+        document.getElementById("btn-y-pad").classList.remove("active");
+        drawChart();
+    }
+
+    function connectWS() {
+        const ws = new WebSocket("ws://127.0.0.1:8080");
+        ws.onopen = () => {
+            document.getElementById("ws-dot").classList.add("live");
+            document.getElementById("ws-status").textContent = "WS LIVE (8080)";
+        };
+        ws.onclose = () => {
+            document.getElementById("ws-dot").classList.remove("live");
+            document.getElementById("ws-status").textContent = "Reconnecting...";
+            setTimeout(connectWS, 1000);
+        };
+        ws.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg.startsWith("{")) {
+                const data = JSON.parse(msg);
+                if (data.type === "trade") handleTrade(data);
+            } else if (msg.startsWith("B:")) {
+                renderLadder(msg);
+            }
+        };
+    }
+
+    function renderLadder(raw) {
+        const [bStr, aStr] = raw.split("|");
+        const parseSide = (s) => s.slice(2).split(",").filter(Boolean).map(x => {
+            const [p, q, c] = x.split(":").map(Number);
+            return { price: p, qty: q, count: c };
+        });
+        const bids = parseSide(bStr);
+        const asks = parseSide(aStr).reverse();
+        const maxQty = Math.max(1, ...bids.map(b => b.qty), ...asks.map(a => a.qty));
+
+        document.getElementById("asks-box").innerHTML = asks.map(a => `
+        <div class="ladder-row mono">
+          <div class="depth-bar" style="width:${(a.qty/maxQty)*100}%; background:var(--ask-bg);"></div>
+          <span style="color:var(--ask); font-weight:600;">${fmt(a.price)}</span>
+          <span class="num">${a.qty}</span>
+          <span class="num" style="color:var(--muted);">${a.count}</span>
+        </div>`).join("");
+
+        document.getElementById("bids-box").innerHTML = bids.map(b => `
+        <div class="ladder-row mono">
+          <div class="depth-bar" style="width:${(b.qty/maxQty)*100}%; background:var(--bid-bg);"></div>
+          <span style="color:var(--bid); font-weight:600;">${fmt(b.price)}</span>
+          <span class="num">${b.qty}</span>
+          <span class="num" style="color:var(--muted);">${b.count}</span>
+        </div>`).join("");
+
+        if (bids.length && asks.length) {
+            const bestBid = bids[0].price;
+            const bestAsk = asks[asks.length - 1].price;
+            document.getElementById("spread-val").textContent = `${bestAsk - bestBid} ticks (${fmt(bestAsk - bestBid)})`;
+        }
+    }
+
+    function handleTrade(t) {
+        document.getElementById("last-px").textContent = fmt(t.price);
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 8);
+        tradeHistory.push({
+            id: t.match_id,
+            price: t.price,
+            qty: t.qty,
+            side: t.taker_side,
+            time: timeStr
+        });
+        if (tradeHistory.length > 500) tradeHistory.shift();
+        document.getElementById("trade-count").textContent = `${t.match_id} fills`;
+
+        const tbody = document.getElementById("trades-body");
+        const tr = document.createElement("tr");
+        const isBuy = t.taker_side === 0;
+        tr.innerHTML = `<td>#${t.match_id}</td><td class="${isBuy?'pos':'neg'}">${isBuy?'BUY':'SELL'}</td><td class="num">${fmt(t.price)}</td><td class="num">${t.qty}</td>`;
+        tbody.prepend(tr);
+        while (tbody.children.length > 10) tbody.removeChild(tbody.lastChild);
+        drawChart();
+    }
+
+    function computeNiceStep(rangeTicks, targetLines = 5) {
+        const rawStep = Math.max(1, rangeTicks / targetLines);
+        const niceSteps = [1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000];
+        for (const s of niceSteps) {
+            if (s >= rawStep) return s;
+        }
+        return Math.ceil(rawStep / 100) * 100;
+    }
+
+    function drawChart() {
+        const canvas = document.getElementById("price-chart");
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const padLeft = 14;
+        const padRight = 64;
+        const padTop = 16;
+        const padBottom = 34;
+        const plotW = W - padLeft - padRight;
+        const plotH = H - padTop - padBottom;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.font = '11px "SF Mono", Menlo, monospace';
+
+        const slice = tradeHistory.slice(-visibleWindow);
+        if (slice.length === 0) {
+            ctx.fillStyle = "#6B6961";
+            ctx.textAlign = "center";
+            ctx.fillText("Waiting for executions from MatchingEngine...", padLeft + plotW / 2, padTop + plotH / 2);
+            return;
+        }
+
+        const prices = slice.map(d => d.price);
+        let rawMin = Math.min(...prices);
+        let rawMax = Math.max(...prices);
+        const margin = wideYScale
+            ? Math.max(25, Math.round((rawMax - rawMin) * 0.6))
+            : Math.max(4, Math.round((rawMax - rawMin) * 0.15));
+        const yStep = computeNiceStep((rawMax - rawMin) + margin * 2, 5);
+        const yMin = Math.floor((rawMin - margin) / yStep) * yStep;
+        const yMax = Math.ceil((rawMax + margin) / yStep) * yStep;
+        const ySpan = Math.max(yStep, yMax - yMin);
+
+        const toX = (i) => slice.length === 1
+            ? padLeft + plotW / 2
+            : padLeft + (i / (slice.length - 1)) * plotW;
+        const toY = (px) => padTop + plotH - ((px - yMin) / ySpan) * plotH;
+
+        // 1. Horizontal Gridlines & Y-Axis Price Labels
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        for (let tick = yMin; tick <= yMax; tick += yStep) {
+            const y = Math.round(toY(tick)) + 0.5;
+            ctx.strokeStyle = "#ECEAE3";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, y);
+            ctx.lineTo(padLeft + plotW, y);
+            ctx.stroke();
+
+            ctx.fillStyle = "#6B6961";
+            ctx.fillText(fmt(tick), padLeft + plotW + 8, y);
+        }
+
+        // 2. Vertical Gridlines & X-Axis Fill ID / Timestamp Labels
+        const xTicks = Math.min(6, slice.length);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let t = 0; t < xTicks; t++) {
+            const idx = xTicks === 1 ? 0 : Math.round((t / (xTicks - 1)) * (slice.length - 1));
+            const x = Math.round(toX(idx)) + 0.5;
+            const pt = slice[idx];
+
+            ctx.strokeStyle = "#ECEAE3";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, padTop);
+            ctx.lineTo(x, padTop + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#181816";
+            ctx.fillText(`#${pt.id}`, x, padTop + plotH + 5);
+            ctx.fillStyle = "#6B6961";
+            ctx.fillText(pt.time, x, padTop + plotH + 18);
+        }
+
+        // 3. Axis Borders
+        ctx.strokeStyle = "#DCD9D0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, padTop + plotH + 0.5);
+        ctx.lineTo(padLeft + plotW + 0.5, padTop + plotH + 0.5);
+        ctx.lineTo(padLeft + plotW + 0.5, padTop);
+        ctx.stroke();
+
+        // 4. Execution Price Line & Area Fill
+        ctx.beginPath();
+        slice.forEach((pt, i) => {
+            const x = toX(i);
+            const y = toY(pt.price);
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#1F2937";
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+
+        ctx.lineTo(toX(slice.length - 1), padTop + plotH);
+        ctx.lineTo(toX(0), padTop + plotH);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(31, 41, 55, 0.05)";
+        ctx.fill();
+
+        // 5. Execution Fill Markers
+        slice.forEach((pt, i) => {
+            const x = toX(i);
+            const y = toY(pt.price);
+            ctx.fillStyle = pt.side === 0 ? "#176943" : "#B53834";
+            ctx.beginPath();
+            ctx.arc(x, y, slice.length > 100 ? 1.8 : 2.6, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // 6. Current Last Price Badge on Y-Axis
+        const last = slice[slice.length - 1];
+        const lastY = toY(last.price);
+        ctx.fillStyle = "#181816";
+        ctx.fillRect(padLeft + plotW + 2, lastY - 9, padRight - 4, 18);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fmt(last.price), padLeft + plotW + 7, lastY);
+
+        // 7. Interactive Hover Crosshair & Tooltip
+        if (hoverPoint && slice.length > 0) {
+            const ratio = Math.max(0, Math.min(1, (hoverPoint.x - padLeft) / plotW));
+            const idx = Math.round(ratio * (slice.length - 1));
+            const pt = slice[idx];
+            const cx = toX(idx);
+            const cy = toY(pt.price);
+
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = "#6B6961";
+            ctx.beginPath();
+            ctx.moveTo(cx, padTop);
+            ctx.lineTo(cx, padTop + plotH);
+            ctx.moveTo(padLeft, cy);
+            ctx.lineTo(padLeft + plotW, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const tip = `#${pt.id} | ${pt.side === 0 ? "BUY" : "SELL"} ${pt.qty} @ ${fmt(pt.price)} (${pt.time})`;
+            const boxW = ctx.measureText(tip).width + 14;
+            const boxX = Math.min(padLeft + plotW - boxW, Math.max(padLeft, cx - boxW / 2));
+            ctx.fillStyle = "#181816";
+            ctx.fillRect(boxX, padTop + 4, boxW, 20);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.textAlign = "left";
+            ctx.fillText(tip, boxX + 7, padTop + 14);
+        }
+    }
+
+    const chartEl = document.getElementById("price-chart");
+    chartEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        adjustWindow(e.deltaY > 0 ? 15 : -15);
+    }, { passive: false });
+
+    chartEl.addEventListener("mousemove", (e) => {
+        const r = chartEl.getBoundingClientRect();
+        hoverPoint = { x: e.clientX - r.left, y: e.clientY - r.top };
+        drawChart();
+    });
+
+    chartEl.addEventListener("mouseleave", () => {
+        hoverPoint = null;
+        drawChart();
+    });
+
+    window.addEventListener("resize", drawChart);
+
+    async function registerUser() {
+        const uid = document.getElementById("user-id").value.trim();
+        const res = await fetch(`/api/register/${encodeURIComponent(uid)}`, { method: "POST" });
+        const data = await res.json();
+        document.getElementById("user-bal").textContent =
+            `Cash: ${fmt(data.available_cash)} | Shares: ${data.available_shares}`;
+    }
+
+    async function sendOrder(side) {
+        const uid = document.getElementById("user-id").value.trim();
+        const priceTicks = Math.round(parseFloat(document.getElementById("ord-price").value) * 100);
+        const qty = parseInt(document.getElementById("ord-qty").value, 10);
+        const res = await fetch("/api/order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: uid, side, price: priceTicks, qty })
+        });
+        const data = await res.json();
+        document.getElementById("order-msg").textContent = `#${data.order_id}: ${data.message}`;
+        if (data.accepted) {
+            myOrderIds.unshift(data.order_id);
+            renderMyOrders();
+        }
+        registerUser();
+    }
+
+    function renderMyOrders() {
+        document.getElementById("my-orders").innerHTML = myOrderIds.slice(0, 5).map(id =>
+            `<span style="margin-right:8px;">#${id} <a href="#" onclick="cancelOrd(${id});return false;" style="color:var(--ask);">[x]</a></span>`
+        ).join("");
+    }
+
+    async function cancelOrd(id) {
+        const uid = document.getElementById("user-id").value.trim();
+        await fetch("/api/cancel", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: uid, order_id: id })
+        });
+        registerUser();
+    }
+
+    async function deployBot() {
+        const payload = {
+            bot_id: document.getElementById("bot-id").value.trim(),
+            strategy: document.getElementById("bot-strategy").value,
+            spread_ticks: parseInt(document.getElementById("bot-spread").value, 10),
+            order_size: parseInt(document.getElementById("bot-size").value, 10),
+            interval_sec: parseFloat(document.getElementById("bot-interval").value),
+            aggression_ticks: parseInt(document.getElementById("bot-aggression").value, 10),
+            directive: document.getElementById("bot-directive").value.trim(),
+        };
+        const res = await fetch("/api/deploy-bot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById("bot-msg").textContent = data.skill_file
+            ? `Saved ${data.skill_file} & launched ${data.bot_id}.`
+            : data.message;
+        refreshBots();
+        refreshLeaderboard();
+    }
+
+    async function stopBot(botId) {
+        await fetch(`/api/stop-bot/${encodeURIComponent(botId)}`, { method: "POST" });
+        refreshBots();
+    }
+
+    async function refreshBots() {
+        try {
+            const res = await fetch("/api/bots");
+            const data = await res.json();
+            const el = document.getElementById("active-bots-list");
+            if (!data.bots.length) {
+                el.textContent = "None deployed yet";
+                return;
+            }
+            el.innerHTML = data.bots.map(b => `
+          <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #EFECE6;">
+            <span><strong>${b.bot_id}</strong> (${b.strategy}, ${b.order_size}sh)</span>
+            <a href="#" onclick="stopBot('${b.bot_id}');return false;" style="color:var(--ask);">[stop]</a>
+          </div>`).join("");
+        } catch (e) {}
+    }
+
+    async function refreshLeaderboard() {
+        try {
+            const res = await fetch("/api/leaderboard");
+            const data = await res.json();
+            document.getElementById("leaderboard-body").innerHTML = data.participants.map(p => `
+          <tr>
+            <td><strong>${p.user_id}</strong></td>
+            <td class="num">${fmt(p.cash)}</td>
+            <td class="num">${p.shares}</td>
+            <td class="num ${p.pnl >= 0 ? 'pos' : 'neg'}">${p.pnl >= 0 ? '+' : ''}${fmt(p.pnl)}</td>
+          </tr>`).join("");
+        } catch (e) {}
+    }
+
+    connectWS();
+    registerUser();
+    drawChart();
+    refreshBots();
+    setInterval(refreshLeaderboard, 1500);
+    setInterval(refreshBots, 2000);
+</script>
+</body>
+</html>

@@ -23,6 +23,8 @@
 namespace elob {
 
 static const char* OrderEntry_method_names[] = {
+  "/elob.OrderEntry/RegisterAccount",
+  "/elob.OrderEntry/GetBalance",
   "/elob.OrderEntry/SubmitOrder",
   "/elob.OrderEntry/CancelOrder",
 };
@@ -34,9 +36,57 @@ std::unique_ptr< OrderEntry::Stub> OrderEntry::NewStub(const std::shared_ptr< ::
 }
 
 OrderEntry::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options)
-  : channel_(channel), rpcmethod_SubmitOrder_(OrderEntry_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
-  , rpcmethod_CancelOrder_(OrderEntry_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  : channel_(channel), rpcmethod_RegisterAccount_(OrderEntry_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_GetBalance_(OrderEntry_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_SubmitOrder_(OrderEntry_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_CancelOrder_(OrderEntry_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
+
+::grpc::Status OrderEntry::Stub::RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::elob::AccountResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::elob::AccountRequest, ::elob::AccountResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_RegisterAccount_, context, request, response);
+}
+
+void OrderEntry::Stub::async::RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::elob::AccountRequest, ::elob::AccountResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_RegisterAccount_, context, request, response, std::move(f));
+}
+
+void OrderEntry::Stub::async::RegisterAccount(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_RegisterAccount_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* OrderEntry::Stub::PrepareAsyncRegisterAccountRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::elob::AccountResponse, ::elob::AccountRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_RegisterAccount_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* OrderEntry::Stub::AsyncRegisterAccountRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncRegisterAccountRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+::grpc::Status OrderEntry::Stub::GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::elob::AccountResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::elob::AccountRequest, ::elob::AccountResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_GetBalance_, context, request, response);
+}
+
+void OrderEntry::Stub::async::GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::elob::AccountRequest, ::elob::AccountResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_GetBalance_, context, request, response, std::move(f));
+}
+
+void OrderEntry::Stub::async::GetBalance(::grpc::ClientContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_GetBalance_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* OrderEntry::Stub::PrepareAsyncGetBalanceRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::elob::AccountResponse, ::elob::AccountRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_GetBalance_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::elob::AccountResponse>* OrderEntry::Stub::AsyncGetBalanceRaw(::grpc::ClientContext* context, const ::elob::AccountRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncGetBalanceRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
 
 ::grpc::Status OrderEntry::Stub::SubmitOrder(::grpc::ClientContext* context, const ::elob::SubmitOrderRequest& request, ::elob::SubmitOrderResponse* response) {
   return ::grpc::internal::BlockingUnaryCall< ::elob::SubmitOrderRequest, ::elob::SubmitOrderResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_SubmitOrder_, context, request, response);
@@ -88,6 +138,26 @@ OrderEntry::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       OrderEntry_method_names[0],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< OrderEntry::Service, ::elob::AccountRequest, ::elob::AccountResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](OrderEntry::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::elob::AccountRequest* req,
+             ::elob::AccountResponse* resp) {
+               return service->RegisterAccount(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      OrderEntry_method_names[1],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< OrderEntry::Service, ::elob::AccountRequest, ::elob::AccountResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](OrderEntry::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::elob::AccountRequest* req,
+             ::elob::AccountResponse* resp) {
+               return service->GetBalance(ctx, req, resp);
+             }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      OrderEntry_method_names[2],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< OrderEntry::Service, ::elob::SubmitOrderRequest, ::elob::SubmitOrderResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](OrderEntry::Service* service,
              ::grpc::ServerContext* ctx,
@@ -96,7 +166,7 @@ OrderEntry::Service::Service() {
                return service->SubmitOrder(ctx, req, resp);
              }, this)));
   AddMethod(new ::grpc::internal::RpcServiceMethod(
-      OrderEntry_method_names[1],
+      OrderEntry_method_names[3],
       ::grpc::internal::RpcMethod::NORMAL_RPC,
       new ::grpc::internal::RpcMethodHandler< OrderEntry::Service, ::elob::CancelOrderRequest, ::elob::CancelOrderResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
           [](OrderEntry::Service* service,
@@ -108,6 +178,20 @@ OrderEntry::Service::Service() {
 }
 
 OrderEntry::Service::~Service() {
+}
+
+::grpc::Status OrderEntry::Service::RegisterAccount(::grpc::ServerContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status OrderEntry::Service::GetBalance(::grpc::ServerContext* context, const ::elob::AccountRequest* request, ::elob::AccountResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
 }
 
 ::grpc::Status OrderEntry::Service::SubmitOrder(::grpc::ServerContext* context, const ::elob::SubmitOrderRequest* request, ::elob::SubmitOrderResponse* response) {

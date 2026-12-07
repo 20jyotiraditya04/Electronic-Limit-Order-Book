@@ -12,23 +12,44 @@ message SubmitOrderRequest {
   uint32 price = 2;
   uint32 qty = 3;
   Side side = 4;
+  string user_id=5;
 }
 
 message SubmitOrderResponse {
   bool accepted = 1;
   uint64 order_id = 2;
+  string message=3;
 }
 
 message CancelOrderRequest {
   uint64 order_id = 1;
+  string user_id=2;
 }
 
 message CancelOrderResponse {
   bool cancelled = 1;
   uint64 order_id = 2;
+  string message=3;
+}
+
+message AccountRequest{
+    string user_id=1;
+}
+
+message AccountResponse{
+    bool success=1;
+    string user_id=2;
+    int64 available_cash=3;
+    int64 locked_cash=4;
+    int64 available_shares=5;
+    int64 locked_shares=6;
+    string message=7;
 }
 
 service OrderEntry {
+  rpc RegisterAccount (AccountRequest) returns (AccountResponse);
+  rpc GetBalance (AccountRequest) returns (AccountResponse);
   rpc SubmitOrder (SubmitOrderRequest) returns (SubmitOrderResponse);
   rpc CancelOrder (CancelOrderRequest) returns (CancelOrderResponse);
+
 }
