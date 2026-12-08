@@ -63,12 +63,11 @@ add_executable(benchmark_engine
         benchmarks/benchmark_engine.cpp
         include/CpuAffinity.hpp
         include/AccountManager.hpp
-        src/elob_server.cpp
 )
 target_compile_options(benchmark_engine PRIVATE -O3 -DNDEBUG)
 target_link_libraries(benchmark_engine PRIVATE Threads::Threads)
 
-
+# Live Production Arena Server
 add_executable(elob_server
         src/elob_server.cpp
         include/AccountManager.hpp

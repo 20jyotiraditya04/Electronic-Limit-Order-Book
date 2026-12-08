@@ -1,5 +1,4 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/BenchmarkCaches.dir/link.d"
   "BenchmarkCaches"
   "BenchmarkCaches.pdb"
   "CMakeFiles/BenchmarkCaches.dir/benchmarks/benchmark_caches.cpp.o"

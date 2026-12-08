@@ -1,5 +1,4 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/TestCache.dir/link.d"
   "CMakeFiles/TestCache.dir/tests/Test_cache.cpp.o"
   "CMakeFiles/TestCache.dir/tests/Test_cache.cpp.o.d"
   "TestCache"

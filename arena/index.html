@@ -304,10 +304,9 @@
 
 <script>
     const fmt = (ticks) => "$" + (ticks / 100).toFixed(2);
-    const tradeHistory = []; // Stores { id, price, qty, side, time }
+    const tradeHistory = [];
     const myOrderIds = [];
 
-    // Chart scaling & interaction state
     let visibleWindow = 80;
     let wideYScale = false;
     let hoverPoint = null;
@@ -331,10 +330,11 @@
     }
 
     function connectWS() {
-        const ws = new WebSocket("ws://127.0.0.1:8080");
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${proto}//${location.host}/ws`);
         ws.onopen = () => {
             document.getElementById("ws-dot").classList.add("live");
-            document.getElementById("ws-status").textContent = "WS LIVE (8080)";
+            document.getElementById("ws-status").textContent = "WS LIVE";
         };
         ws.onclose = () => {
             document.getElementById("ws-dot").classList.remove("live");

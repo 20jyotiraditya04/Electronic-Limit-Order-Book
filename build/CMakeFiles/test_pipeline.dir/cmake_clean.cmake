@@ -1,5 +1,4 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/test_pipeline.dir/link.d"
   "CMakeFiles/test_pipeline.dir/tests/test_pipeline.cpp.o"
   "CMakeFiles/test_pipeline.dir/tests/test_pipeline.cpp.o.d"
   "test_pipeline"
