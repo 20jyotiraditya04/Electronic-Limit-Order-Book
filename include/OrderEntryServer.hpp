@@ -18,35 +18,47 @@ struct EngineCommand {
     uint8_t side;
 };
 
-// Bounded ring buffer decoupling gRPC worker threads from the single-threaded MatchingEngine
+// Cache-line-isolated lock-free SPSC ring buffer (wait-free consumer on MatchingEngine thread)
 class CommandQueue {
 private:
     std::vector<EngineCommand> buffer_;
     size_t capacity_;
-    size_t head_{0};
-    size_t tail_{0};
-    size_t count_{0};
-    std::mutex mtx_;
+    size_t mask_;
+
+    alignas(64) std::atomic<size_t> head_{0}; // Owned exclusively by consumer (MatchingEngine)
+    alignas(64) std::atomic<size_t> tail_{0}; // Owned by producer
+    alignas(64) std::mutex producer_mtx_;     // Serializes concurrent gRPC worker threads only
 
 public:
-    explicit CommandQueue(size_t capacity = 65536)
-        : buffer_(capacity), capacity_(capacity) {}
+    // Capacity rounded up to power-of-two for fast bitmask wrap-around
+    explicit CommandQueue(size_t min_capacity = 65536) {
+        size_t cap = 1;
+        while (cap < min_capacity) cap <<= 1;
+        capacity_ = cap;
+        mask_ = cap - 1;
+        buffer_.resize(capacity_);
+    }
 
-    bool try_push(const EngineCommand& cmd) {
-        std::lock_guard<std::mutex> lock(mtx_);
-        if (count_ == capacity_) return false;
-        buffer_[tail_] = cmd;
-        tail_ = (tail_ + 1) % capacity_;
-        ++count_;
+    bool try_push(const EngineCommand& cmd) noexcept {
+        std::lock_guard<std::mutex> lock(producer_mtx_);
+        const size_t tail = tail_.load(std::memory_order_relaxed);
+        const size_t next_tail = (tail + 1) & mask_;
+        if (next_tail == head_.load(std::memory_order_acquire)) [[unlikely]] {
+            return false; // Ring buffer full
+        }
+        buffer_[tail] = cmd;
+        tail_.store(next_tail, std::memory_order_release);
         return true;
     }
 
-    bool try_pop(EngineCommand& out) {
-        std::lock_guard<std::mutex> lock(mtx_);
-        if (count_ == 0) return false;
-        out = buffer_[head_];
-        head_ = (head_ + 1) % capacity_;
-        --count_;
+    // 100% Lock-Free & Wait-Free on the Hot Matching Thread
+    bool try_pop(EngineCommand& out) noexcept {
+        const size_t head = head_.load(std::memory_order_relaxed);
+        if (head == tail_.load(std::memory_order_acquire)) {
+            return false; // Empty
+        }
+        out = buffer_[head];
+        head_.store((head + 1) & mask_, std::memory_order_release);
         return true;
     }
 };
